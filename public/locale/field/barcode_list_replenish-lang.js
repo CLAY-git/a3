@@ -1,0 +1,1 @@
+﻿jdLang['barcode_list_replenish'] = {};jdLang['barcode_list_replenish'].zh = {	'fyj_barcode_list__fyj_sn_code':'序列号',	'fyj_barcode_list__fyj_list_id':'主键'};jdLang['barcode_list_replenish'].en = {	'fyj_barcode_list__fyj_sn_code':'Serial Number',	'fyj_barcode_list__fyj_list_id':'Primary key'};

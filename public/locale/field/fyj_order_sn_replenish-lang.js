@@ -1,0 +1,1 @@
+﻿jdLang['fyj_order_sn_replenish'] = {};jdLang['fyj_order_sn_replenish'].zh = {	'fyj_order_sn__fyj_sn_code':'序列号',	'fyj_order_sn__fyj_sn_id':'主键'};jdLang['fyj_order_sn_replenish'].en = {	'fyj_order_sn__fyj_sn_code':'Serial Number',	'fyj_order_sn__fyj_sn_id':'Primary key'};

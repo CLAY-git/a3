@@ -1,0 +1,1 @@
+﻿jdLang['fyj_pur_board'] = {};jdLang['fyj_pur_board'].zh = };jdLang['fyj_pur_board'].en = };

@@ -1,0 +1,1 @@
+﻿jdLang['test'] = {};jdLang['test'].zh = {	'test__test_name':'名称',	'test__test_num':'数量',	'test__test_num2':'数量2',	'test__test_id':'主键'};jdLang['test'].en = {	'test__test_name':'Name',	'test__test_num':'Quantity',	'test__test_num2':'Quantity2',	'test__test_id':'Primary key'};

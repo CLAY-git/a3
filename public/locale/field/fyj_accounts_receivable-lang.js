@@ -1,0 +1,1 @@
+﻿jdLang['fyj_accounts_receivable'] = {};jdLang['fyj_accounts_receivable'].zh = };jdLang['fyj_accounts_receivable'].en = };

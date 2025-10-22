@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0,">
+  <title>采购看板</title>
+
+  <script src="./graphic_js/polyfill.min.js"></script>
+  <script src="./graphic_js/browser.min.js"></script>
+  <script src="./graphic_js/vue.min.js"></script>
+  <script src="./graphic_js/axios.min.js"></script>
+  <script src="./graphic_js/index.js"></script>
+  <link rel="stylesheet" href="./graphic_js/index.css">
+  <!-- <link rel="stylesheet" href="index.css"> -->
+  <script src="graphic_js/echarts.js"></script>
+  <script src="graphic_js/vue-seamless-scroll.min.js"></script>
+  <style>
+    body {
+      background-color: rgb(5, 7, 31);
+      overflow: auto;
+      max-height: 100vh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+
+
+    h2 {
+      margin: 0;
+      padding: 0;
+    }
+
+    .contain {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      height: 97vh;
+      padding: 0 .5vw;
+    }
+
+    .header {
+      font-size: .8vw;
+      background-color: rgb(6, 25, 61);
+      width: 100vw;
+      display: flex;
+      justify-content: space-between;
+      height: 50px;
+      color: #a4c0f2;
+      line-height: 30px\0;
+    }
+
+
+
+    .dnBox {
+      width: 100%;
+      height: 48vh;
+      display: flex;
+      justify-content: space-between;
+    }
+
+
+    .imgbgcC {
+      height: 100%;
+      width: 100%;
+      background-image: url("./image/head.png");
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+
+      /* background: linear-gradient(to top, rgb(199, 213, 237), rgb(199, 213, 237), rgb(2 56 148));
+      clip-path: ellipse(50% 95% at 49% -30%);
+      z-index: 1;
+      position: relative; */
+    }
+
+    .imgbgc {
+      display: flex;
+      height: 100%;
+      text-shadow: 0px 0px 10px #a4c0f2;
+      text-align: center;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4vw;
+      font-weight: bold;
+
+    }
+
+    /* .imgbgc {
+      position: absolute;
+      height: 12vh;
+      width: 400px;
+      font-size: 1.4vw;
+      text-shadow: 0px 0px 10px #a4c0f2;
+      font-weight: bold;
+      background-color: #050c39;
+      background-color: #06193d\0;
+      clip-path: ellipse(50% 95% at 50% -30%);
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    } */
+
+    .upBox {
+      width: 100%;
+      height: 48vh;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      flex: 1;
+      box-sizing: border-box;
+      margin-bottom: .5vw;
+    }
+
+    .upBox_1 {
+      width: 33%;
+      display: flex;
+      flex-wrap: nowrap;
+      text-align: center;
+      flex-direction: column;
+      justify-content: space-between;
+      /* background: #030d35; */
+      gap: .4vw;
+    }
+
+    .upBox_2 {
+      width: 40%;
+      display: flex;
+      text-align: center;
+      flex-direction: column;
+      background-color: #05071f;
+      justify-content: space-between;
+
+    }
+
+    .upBox_3 {
+      width: 33%;
+      display: flex;
+      flex-wrap: nowrap;
+      text-align: center;
+      flex-direction: column;
+      /* background-color: aquamarine; */
+      justify-content: space-between;
+      gap: .4vw;
+    }
+
+    .Box_tittle {
+      background-color: #01156c;
+      text-align: center;
+      color: #fff;
+      text-shadow: 0px 0px 10px #ffffff;
+      border-radius: 5px;
+      box-shadow: inset 5px 0px 2px #0c2653, inset -5px 0px 2px #0c2653;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1vw;
+    }
+
+    .upBox_1_child {
+      height: 100%;
+
+
+      box-shadow: inset 5px 5px 5px #0c2653, inset -5px -5px 5px #0c2653;
+      border-radius: 5px;
+      background-color: #030d35;
+
+    }
+
+    .upBox_2_up {
+      height: 100%;
+      border-radius: 5px;
+      display: flex;
+      flex: 1;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 10px 0;
+      justify-content: space-evenly;
+      width: 33vw;
+      flex-direction: column;
+      align-content: space-around
+    }
+
+    .upBox_2_dn {
+      color: #5e8cbc;
+      height: 28%;
+      box-shadow: inset 5px 5px 5px #0c2653, inset -5px -5px 5px #0c2653;
+      overflow: hidden;
+      border-radius: 5px;
+    }
+
+    .dnBox_0 {
+      display: flex;
+      flex-direction: column;
+      width: 33vw;
+      height: 100%;
+      /* background-color: #5e8cbc; */
+      border-radius: 5px;
+      z-index: 999;
+    }
+
+    .dnBox_1 {
+      width: 33vw;
+      height: 100%;
+      /* background-color: #5e8cbc; */
+      border-radius: 5px;
+      z-index: 999;
+    }
+
+    .dnBox_2 {
+      display: flex;
+      flex-direction: column;
+      width: 33vw;
+      height: 100%;
+      /* background-color: #5e8cbc; */
+      border-radius: 5px;
+    }
+
+
+
+
+    .table-box {
+      height: 85.2%;
+    }
+
+    .seamless-warp {
+      height: 100%;
+      overflow: hidden;
+    }
+
+
+    .green {
+      border: 1px solid #43887e;
+      border-radius: 999px;
+      padding: 0 5px;
+      color: #43887e;
+    }
+
+    .yellow {
+      border: 1px solid #956641;
+      border-radius: 999px;
+      padding: 0 5px;
+      color: #956641;
+    }
+
+    .up_item {
+      width: 48%;
+      height: 20%;
+      border-radius: 5px;
+      box-shadow: inset 5px 5px 5px #0c2653, inset -5px -5px 5px #0c2653;
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      color: #385fa0;
+      box-sizing: border-box;
+      padding: 0 15px;
+      background-color: #030d35;
+      font-size: 1vw;
+      text-align: center;
+    }
+
+    .up_item p {
+      margin: 0;
+      padding: 15px 0;
+    }
+
+    .item_num {
+      font-weight: bold;
+      font-size: 2vw;
+      color: #fff;
+    }
+
+    .el-table--border {
+      border: none;
+      border-bottom: 3px solid #050825;
+    }
+
+    .el-table--border .el-table__cell {
+      border-right: 3px solid #050825;
+    }
+
+    .el-table--border .el-table__cell:last-child {
+      border-right: none;
+    }
+
+    .el-table--border .el-table__cell:nth-last-child(2) {
+      border-right: none\0;
+    }
+
+    th {
+      pointer-events: none;
+    }
+
+    .bgc {
+      height: 100%;
+
+
+      background-color: #0f1b4f;
+      box-shadow: inset 5px 5px 5px #0c2653, inset -5px -5px 5px #0c2653;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .screenColor {
+      width: 100%;
+      height: 30px;
+      background-color: #061a48;
+      box-shadow: inset 5px 5px 5px #0c2653, inset -5px -5px 5px #0c2653;
+
+      color: #fff;
+      border: 0;
+    }
+
+    .screenColor:hover {
+      background-color: #1e2b4a;
+      color: #fff;
+      border: 0;
+    }
+
+    .link_line {
+      display: inline-block;
+      width: 28px;
+      margin: 0 8px;
+      border-bottom: 1px solid #bbb
+    }
+
+    .process-text {
+      max-width: 84px;
+      overflow: hidden;
+      color: #fff;
+      white-space: nowrap;
+      text-overflow: ellipsis
+    }
+
+    .default_process_text {
+      position: absolute;
+      left: 20px;
+      max-width: 72px;
+      /* margin-top: 2px; */
+      font-size: 12px;
+      line-height: 12px;
+      transform: translateX(-50%)
+    }
+
+    .process_item {
+      position: relative;
+      top: -7px;
+      display: flex;
+      flex-direction: row;
+      flex-shrink: 0;
+      width: 80px;
+      align-items: center;
+    }
+
+    .popover {
+      display: flex;
+      align-items: center;
+      cursor: pointer
+    }
+
+    .default_circle {
+      z-index: 2;
+      position: relative;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%
+    }
+
+
+    .default_percent_text {
+      z-index: 1;
+      font-weight: 600;
+      font-size: 12px;
+      white-space: nowrap;
+      vertical-align: middle
+    }
+
+    .el-table .cell {
+      overflow: unset;
+    }
+
+    .scjd {
+      display: flex;
+    }
+
+    ul {
+      padding: 0;
+    }
+
+    .el-table .cell {
+      font-size: .7vw;
+      display: flex;
+      overflow-x: auto;
+    }
+
+
+
+
+    td.el-table_2_column_13.el-table__cell {
+      padding: 0 !important;
+    }
+
+    .triangle_left {
+      width: 0;
+      height: 0;
+      border-top: .6vw solid transparent;
+      border-right: .6vw solid #61bfef;
+      border-left: .6vw solid transparent;
+      border-bottom: .6vw solid transparent;
+    }
+
+    .triangle_right {
+      width: 0;
+      height: 0;
+      border-top: .6vw solid transparent;
+      border-right: .6vw solid transparent;
+      border-left: .6vw solid #61bfef;
+      border-bottom: .6vw solid transparent;
+    }
+
+    .el-table__body {
+      width: 100% !important;
+    }
+
+    .up_item:nth-child(-n+2) {
+      margin-right: .8vw\0;
+      margin-bottom: 13px\0;
+    }
+
+    .up_item:nth-child(3) {
+      margin-bottom: 13px\0;
+    }
+
+    .up_item:nth-child(n+4) {
+      margin-right: .8vw\0;
+    }
+
+    .up_item:nth-child(6) {
+      margin-right: 0px\0;
+    }
+
+    @media screen and (max-width: 1500px) {
+      .up_item:nth-child(-n+2) {
+        margin-right: .8vw\0;
+        margin-bottom: .8vw\0;
+      }
+
+      .up_item:nth-child(3) {
+        margin-bottom: .8vw\0;
+      }
+
+      .up_item:nth-child(n+4) {
+        margin-right: .8vw\0;
+      }
+
+      .up_item:nth-child(6) {
+        margin-right: 0px\0;
+      }
+    }
+
+    td {
+      margin-right: 30px\0;
+    }
+
+    #rejects_chart,
+    #output_chart {
+      margin-bottom: 5px\0;
+    }
+
+    .redfont {
+      color: #c5303b;
+    }
+
+    .greenfont {
+      color: #02a877;
+    }
+
+    
+    ::-webkit-scrollbar {
+      background: transparent;
+      border-radius: 15px;
+      width: 0px;
+      height: 0px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      border-radius: 15px;
+      background-color: transparent;
+      border: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="fullDiv" class="largeScreen">
+    <div class="header">
+      <div>
+        <div style="width: 200px;background-color: transparent;position: absolute;top: .8vw;">最近更新:{{updateTime}}
+        </div>
+      </div>
+      <div class="imgbgcC">
+        <div class="imgbgc">采购数据监控大屏</div>
+      </div>
+      <div>
+        <div style="color: #a4c0f2;position: absolute;top: .8vw;    right: 0;">
+          <button v-show="isShow" type="button" class="el-button el-button--default el-button--medium screenColor"
+            @click="fullscreenFunc()"><i class=" el-icon-zoom-in"></i><span>全屏</span></button>
+          <button v-show="!isShow" type="button" class="el-button el-button--default el-button--medium screenColor"
+            @click="cancelFullScreen()"><span>取消全屏</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="contain">
+
+      <div class="upBox">
+        <div class="dnBox_0">
+          <div class="Box_tittle">
+            <div class="triangle_left"></div>
+            <h2>本月采购总额占比</h2>
+            <div class="triangle_right"></div>
+          </div>
+          <div class="upBox_1_child" id="purBoardTypeRate"></div>
+        </div>
+        <div class="upBox_2_up">
+          <div class="up_item">
+            <p>今日采购数量</p>
+            <div class="item_num greenfont">{{fyjShowNum.fyj_in_num_today}}</div>
+          </div>
+          <div class="up_item">
+            <p>近7日采购数量</p>
+            <div class="item_num redfont">{{fyjShowNum.fyj_pur_num_today}}</div>
+          </div>
+          <div class="up_item">
+            <p>近7日采购总额</p>
+            <div class="item_num greenfont">{{fyjShowNum.fyj_pur_money_today}}</div>
+          </div>
+          <div class="up_item">
+            <p>本月采购总额</p>
+            <div class="item_num greenfont">{{fyjShowNum.fyj_pur_money_mon}}</div>
+          </div>
+          <div class="up_item">
+            <p>今日采购到货数量</p>
+            <div class="item_num redfont">{{fyjShowNum.fyj_pur_num_seven}}</div>
+          </div>
+          <div class="up_item">
+            <p>今日采购到货总额</p>
+            <div class="item_num greenfont">{{fyjShowNum.fyj_in_money_today}}</div>
+          </div>
+          <div class="up_item">
+            <p>本月采购数量</p>
+            <div class="item_num redfont">{{fyjShowNum.fyj_pur_money_seven}}</div>
+          </div>
+          <div class="up_item">
+            <p>今日采购总额</p>
+            <div class="item_num greenfont">{{fyjShowNum.fyj_pur_num_mon}}</div>
+          </div>
+
+        </div>
+
+
+        <div class="dnBox_2">
+          <div class="Box_tittle">
+            <div class="triangle_left"></div>
+            <h2>
+              近7日采购明细</h2>
+            <div class="triangle_right"></div>
+          </div>
+          <div class="bgc">
+            <div class="table-box">
+              <el-table border :data="Data1" style="width: 100%;height: 40px; text-align: center;" show-header="true">
+                <el-table-column prop="fyj_audit_date" label="采购时间" width="95"></el-table-column>
+                <el-table-column prop="fyj_sales_user" label="采购人员" width="80"></el-table-column>  
+                <el-table-column prop="fyj_supplier_name" label="供应商"></el-table-column>
+                <el-table-column prop="fyj_product_name" label="货品名称"></el-table-column>
+                <el-table-column prop="fyj_unit" label="单位" width="50"></el-table-column>
+                <el-table-column prop="fyj_order_num" label="数量"></el-table-column>
+                <el-table-column prop="fyj_price" label="单价"></el-table-column>
+                <el-table-column prop="fyj_location_name" label="库位" ></el-table-column>
+              </el-table>
+              <vue-seamless-scroll :data="purBoardListSevenData" class="seamless-warp" :class-option="dnBox_2SO">
+                <el-table :data="purBoardListSevenData" style="width: 100%;color: #fff;" :show-header="false">
+                  <el-table-column prop="fyj_audit_date" label="采购时间" width="95"></el-table-column>
+                  <el-table-column prop="fyj_sales_user" label="采购人员" width="80" show-overflow-tooltip></el-table-column>
+                  <el-table-column prop="fyj_supplier_name" label="供应商" show-overflow-tooltip></el-table-column>
+                  <el-table-column prop="fyj_product_name" label="货品名称" show-overflow-tooltip></el-table-column>
+                  <el-table-column prop="fyj_unit" label="单位" width="50"></el-table-column>
+                  <el-table-column prop="fyj_order_num" label="数量"></el-table-column>
+                  <el-table-column prop="fyj_price" label="单价"></el-table-column>
+                  <el-table-column prop="fyj_location_name" label="库位"  show-overflow-tooltip></el-table-column>
+                </el-table>
+              </vue-seamless-scroll>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dnBox">
+        <!-- 近7天 -->
+        <div class="upBox_1">
+          <div class="Box_tittle">
+            <div class="triangle_left"></div>
+            <h2>近7天采购人员开单统计图</h2>
+            <div class="triangle_right"></div>
+          </div>
+          <div class="upBox_1_child" id="purBoardUserTotal"></div>
+        </div>
+        <div class="upBox_1">
+          <div class="Box_tittle">
+            <div class="triangle_left"></div>
+            <h2>近7天前3客户交货逾期统计图</h2>
+            <div class="triangle_right"></div>
+          </div>
+          <div class="upBox_1_child" id="purBoardOverdueTotal"></div>
+        </div>
+
+
+        <!-- 近7日到货明细 -->
+        <div class="upBox_3">
+          <div class="Box_tittle">
+            <div class="triangle_left"></div>
+            <h2>近7日到货明细</h2>
+            <div class="triangle_right"></div>
+          </div>
+          <div class="bgc">
+            <div class="table-box">
+              <el-table border :data="Data1" style="width: 100%;height: 40px; text-align: center;" :show-header="true">
+                <el-table-column prop="fyj_audit_date" label="出库时间" width="100"></el-table-column>
+                <el-table-column prop="fyj_house_name" label="仓库"></el-table-column>
+                <el-table-column prop="fyj_customer_name" label="客户名称"></el-table-column>
+                <el-table-column prop="fyj_product_code" label="货品编码" width="100"></el-table-column>  
+                <el-table-column prop="fyj_product_name" label="货品名称"></el-table-column>  
+                <el-table-column prop="fyj_unit" label="单位" width="50"></el-table-column>
+                <el-table-column prop="fyj_out_num" label=" 数量"></el-table-column>
+                <el-table-column prop="fyj_price" label=" 单价"></el-table-column>
+                <el-table-column prop="fyj_location_name" label="库位"></el-table-column>
+              </el-table>
+              <vue-seamless-scroll :class-option="dnBox_1SO" :data="purBoardInListSevenData" class="seamless-warp">
+                <el-table :data="purBoardInListSevenData" style="width: 100%;color: #fff;" :show-header="false">
+                  <el-table-column prop="fyj_audit_date" label="出库时间" width="100"></el-table-column>
+                  <el-table-column prop="fyj_house_name" label="仓库"></el-table-column>
+                  <el-table-column prop="fyj_customer_name" label="客户名称" show-overflow-tooltip></el-table-column>
+                  <el-table-column prop="fyj_product_code" label="货品编码" width="100" show-overflow-tooltip></el-table-column>  
+                  <el-table-column prop="fyj_product_name" label="货品名称" show-overflow-tooltip></el-table-column>  
+                  <el-table-column prop="fyj_unit" label="单位" width="50"></el-table-column>
+                  <el-table-column prop="fyj_out_num" label=" 数量"></el-table-column>
+                  <el-table-column prop="fyj_price" label=" 单价"></el-table-column>
+                  <el-table-column prop="fyj_location_name" label="库位"></el-table-column>
+                </el-table>
+              </vue-seamless-scroll>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <script type="text/babel">
+      Vue.prototype.$echarts = echarts;
+      var Jxstar = window.parent.Jxstar;
+      var app = new Vue({
+        el: '#fullDiv',
+        data: {
+          curUrl: 'http://192.168.1.20:8080/fyj_mes/',
+          fyjShowNum: {},
+          updateTime: '',
+          isShow: true,
+          Data1: [],
+          purBoardListSevenData:[],
+          purBoardInListSevenData:[],
+          purBoardUserTotal: null,
+          purBoardUserTotal_option: {
+            title: {
+              textStyle: {
+                color: '#fff'
+              }
+            },
+            tooltip: {
+              trigger: 'axis',
+              axisPointer: {
+                type: 'shadow'
+              }
+            },
+            grid: {
+              left: '3%',
+              right: '6%',
+              bottom: '15%',
+              top: '10%',
+              containLabel: true
+            },
+            legend: {
+              show: true,
+              textStyle: {
+              color: '#fff',
+              }
+            },
+            yAxis: {
+              type: 'value',
+              boundaryGap: [0, 0.01],
+              axisLabel: {
+                interval: 0,
+                show: true,
+                rotate: 25,
+                textStyle: {
+                  color: '#344e81',
+                  fontWeight: 'bold'
+                }
+              },
+              splitLine: {
+                show: true,
+                lineStyle: {
+                  type: 'solid', //y轴分割线类型
+                  color: '#0e1741',
+                  width: 1,
+                },
+              },
+            },
+            xAxis: {
+              type: 'category',
+              data: [],
+              axisLabel: {
+                interval: 0,
+                textStyle: {
+                  fontsize: 10,
+                  color: '#344e81',
+                  fontWeight: 'bold'
+                }
+              }
+            },
+            series: [
+              {
+                name: '开单数',
+                type: 'bar',
+                stack: 'a',
+                barWidth: 25,
+                data: [18203, 23489, 29034, 104970, 131744],
+                itemStyle: {
+                  color: '#5c9bd5'
+                },
+                label: {
+                  show: true,
+                  color: '#fff', 
+                }
+              },
+              {
+                name: '出货数',
+                type: 'bar',
+                stack: 'a',
+                barWidth: 25,
+                data: [18203, 23489, 29034, 104970, 131744],
+                itemStyle: {
+                  color: '#ed7e30'
+                },
+                label: {
+                  show: true,
+                  color: '#fff', 
+                }
+              },
+              {
+                name: '逾期数',
+                type: 'bar',
+                stack: 'a',
+                barWidth: 25,
+                data: [18203, 23489, 29034, 104970, 131744],
+                itemStyle: {
+                  color: '#a5a5a5'
+                },
+                label: {
+                  show: true,
+                  color: '#fff', 
+                }
+              },
+            ]
+          },
+          purBoardOverdueTotal: null,
+          purBoardOverdueTotal_option: {
+            title: {
+              textStyle: {
+                color: '#fff'
+              }
+            },
+            tooltip: {
+              trigger: 'axis',
+              axisPointer: {
+                type: 'shadow'
+              }
+            },
+            grid: {
+              left: '3%',
+              right: '6%',
+              bottom: '15%',
+              top: '10%',
+              containLabel: true
+            },
+            legend: {
+              show: true,
+              textStyle: {
+              color: '#fff',
+              }
+            },
+            yAxis: {
+              type: 'value',
+              boundaryGap: [0, 0.01],
+              axisLabel: {
+                interval: 0,
+                show: true,
+                rotate: 25,
+                textStyle: {
+                  color: '#344e81',
+                  fontWeight: 'bold'
+                }
+              },
+              splitLine: {
+                show: true,
+                lineStyle: {
+                  type: 'solid', //y轴分割线类型
+                  color: '#0e1741',
+                  width: 1,
+                },
+              },
+            },
+            xAxis: {
+              type: 'category',
+              data: [],
+              axisLabel: {
+                interval: 0,
+                rotate: 25,
+                textStyle: {
+                  fontsize: 10,
+                  color: '#344e81',
+                  fontWeight: 'bold'
+                }
+              }
+            },
+            series: [ ]
+          },
+          purBoardTypeRate: null,
+          purBoardTypeRate_option: {
+            title: {
+              left: '2%',
+              top: '5%',
+              textStyle: {
+                color: '#fff'
+              }
+            },
+            tooltip: {
+              trigger: 'item'
+            },
+            legend: {
+              orient: 'vertical',
+              left: '2%',
+              bottom: '5%',
+              textStyle: {
+                color: '#fff',
+              },
+              itemWidth: 14
+            },
+            series: [
+              {
+                name: '',
+                type: 'pie',
+                radius: ['40%', '60%'],
+                left: "30%",
+                data: [ ],
+                emphasis: {
+                  itemStyle: {
+                    shadowBlur: 0,
+                    shadowOffsetX: 0,
+                    shadowColor: 'rgba(0, 0, 0, 0.0)'
+                  }
+                },
+                label: {
+                  show: true,
+                  color: '#fff', 
+                  formatter: '{c} ({d}%)'
+                }
+              }
+            ]
+          }
+        },
+        created:function() {
+          var windowUrl = window.location.href;
+          this.curUrl = windowUrl.split("/fyj/board")[0];
+        },
+        methods: {
+          dashArray(e) {
+            return ((e / 100) * (2 * Math.PI * 18) + " " + (2 * Math.PI * 18))
+          },
+          // 处理退出全屏
+          handleFullscreenChange() {
+            if (!document.fullscreen) {
+              document.body.style.overflow = "visible";
+              this.isShow = true;
+              this.isShowType = false;
+            }
+
+          }, cancelIeFullscreen() {
+            // 获取父级窗口
+            var parentWindow = window.parent;
+            parentWindow.document.msExitFullscreen();
+          },
+          requestFullscreen() {
+            // 获取父级窗口
+            var parentWindow = window.parent;
+            parentWindow.document.body.msRequestFullscreen();
+          },
+          cancelFullScreen() {
+            var element = document.documentElement
+            // 退出全屏 (chrome firefox)
+            if (element.requestFullscreen) {//这里就监听不到ie的fullscreen,我直接else的
+              document.exitFullscreen();
+            } else if (element.webkitRequestFullScreen) {//预防webkit内核浏览器报错
+              document.webkitExitFullscreen();
+            } else if (element.mozRequestFullScreen) {//预防firefox内核浏览器报错
+              document.mozCancelFullScreen();
+            } else {//ie内核退出全屏
+              this.cancelIeFullscreen();
+              // document.msExitFullscreen();
+            }
+            this.isShow = true;
+            this.isShowType = false;
+          },
+          // 全屏
+          fullscreenFunc() {
+            this.isShow = false;
+
+            //新增
+            this.isShowType = true;
+            //新增
+
+            if (document.documentElement.requestFullscreen) {
+              document.documentElement.requestFullscreen();
+            } else if (document.documentElement.mozRequestFullScreen) { // Firefox
+              document.documentElement.mozRequestFullScreen();
+            } else if (document.documentElement.webkitRequestFullscreen) { // Chrome, Safari and Opera
+              document.documentElement.webkitRequestFullscreen();
+            } else if (document.documentElement.msRequestFullscreen) { // IE/Edge
+              // document.documentElement.msRequestFullscreen();
+              this.requestFullscreen()
+            } else {
+              alert("当前浏览器不支持全屏");
+            }
+            document.body.style.overflow = "hidden";
+          },
+          setOption() {
+            this.purBoardTypeRate = this.$echarts.init(document.getElementById("purBoardTypeRate"));
+            this.purBoardUserTotal = this.$echarts.init(document.getElementById("purBoardUserTotal"));
+            this.purBoardOverdueTotal = this.$echarts.init(document.getElementById("purBoardOverdueTotal"));
+          },
+
+          axiosPostRequst(params) {  
+            var url = this.curUrl + "/fileAction.do";
+            let result = axios({ method: "post",  url: url,  params: params,  header: {}, })
+            return result;
+          },
+          reduceData(data){
+            const result = data.reduce((acc, obj) => {
+                for (const key in obj) {
+                    if (!Array.isArray(acc[key])) {  // 确保 acc[key] 是一个数组
+                        acc[key] = [];
+                    }
+                    acc[key].push(obj[key]);
+                }
+                return acc;
+            }, {}); 
+            return result;
+          },
+
+          loadData(){
+            let purBoardTypeRateparams = {nousercheck:1,user_id:'administrator',funid:'app_ws',eventcode:'purBoardMainInfo'};//采购看板主数据
+            this.axiosPostRequst(purBoardTypeRateparams).then(res=>{this.fyjShowNum = res.data.data});
+            let purBoardListSevenparams = {nousercheck:1,user_id:'administrator',funid:'app_ws',eventcode:'purBoardListSeven'};//近7日采购明细
+            this.axiosPostRequst(purBoardListSevenparams).then(res=>{this.purBoardListSevenData = res.data.data});
+            let salesBoardOutListparams = {nousercheck:1,user_id:'administrator',funid:'app_ws',eventcode:'salesBoardOutList'};//近7日到货
+            this.axiosPostRequst(salesBoardOutListparams).then(res=>{console.log('res :>> ', res); this.purBoardInListSevenData = res.data.data});
+            let salesBoardTypeRateparams = {nousercheck:1,user_id:'administrator',funid:'app_ws',eventcode:'salesBoardTypeRate'};//本月采购总额占比
+            this.axiosPostRequst(salesBoardTypeRateparams).then(res=>{ this.purBoardTypeRate_option.series[0].data = res.data.data; this.purBoardTypeRate.setOption(this.purBoardTypeRate_option);});
+            let purBoardUserTotalparams = {nousercheck:1,user_id:'administrator',funid:'app_ws',eventcode:'purBoardUserTotal'};//近7天采购人员开单统计图
+            this.axiosPostRequst(purBoardUserTotalparams).then(res => {
+              let paramdata = this.reduceData(res.data.data);
+              this.purBoardUserTotal_option.xAxis.data = paramdata.fyj_sales_user;
+              this.purBoardUserTotal_option.series[0].data = paramdata.fyj_order_num;
+              this.purBoardUserTotal_option.series[1].data = paramdata.fyj_yet_num;
+              this.purBoardUserTotal_option.series[2].data = paramdata.fyj_overdue_num;
+              this.purBoardUserTotal.setOption(this.purBoardUserTotal_option);
+            });
+            let purBoardOverdueTotalparams = {nousercheck:1,user_id:'administrator',funid:'app_ws',eventcode:'purBoardOverdueTotal'};//近7天前3客户交货逾期统计图
+            this.axiosPostRequst(purBoardOverdueTotalparams).then(res=>{
+              console.log('res.data :>> ', res.data);
+              this.purBoardOverdueTotal_option.xAxis.data = res.data.data.day.split(',');
+              let colors = ['#a5a5a5','#ed7e30','#5c9bd5'];
+              res.data.data.customers.forEach((e,i) => {
+                this.purBoardOverdueTotal_option.series.push(
+                {
+                    name:  e.fyj_customer_name,
+                    type: 'line',
+                    data: e.cnt_info.split(','),
+                    itemStyle: {
+                      color: colors[i]
+                    },
+              });
+
+              this.purBoardOverdueTotal.setOption(this.purBoardOverdueTotal_option);
+            });
+          })},
+          getUpdateTime(){
+            let date = new Date();
+            let year = date.getFullYear();
+            let month = date.getMonth() + 1;
+            let day = date.getDate();
+            let hours = date.getHours();
+            let minutes = date.getMinutes();
+            this.updateTime = `${year}/${month}/${day} ${hours}:${minutes}`;
+          }
+        },
+        mounted: function () {
+          this.setOption()
+          this.loadData();
+          this.getUpdateTime()
+          setInterval(() => {
+            this.loadData();
+            this.getUpdateTime()
+          }, 60000);
+          document.addEventListener("fullscreenchange", this.handleFullscreenChange);
+          window.onkeydown = function (event) {
+            if (event.keyCode === 122) {
+              event.preventDefault()
+              event.returnValue = false
+            }
+          }
+
+          window.addEventListener("resize", () => {
+            this.purBoardTypeRate.resize();
+            this.purBoardUserTotal.resize();
+            this.purBoardOverdueTotal.resize();
+            if (this.isShowType == true) {
+              window.addEventListener('keydown', (e) => {
+                if (e.keyCode == 27) {
+                  this.isShow = true;
+                }
+              })
+            }
+          });
+        },
+        computed: {
+
+          upBox_2_dnSO() {
+            return {
+              limitMoveNum: 3,
+              hoverStop: true,
+              direction: 1,
+              openWatch: false,
+            }
+          },
+          dnBox_1SO() {
+            return {
+              limitMoveNum: 5,
+              hoverStop: true,
+              direction: 1,
+              openWatch: false,
+            }
+          },
+          dnBox_2SO() {
+            return {
+              limitMoveNum: 6,
+              hoverStop: true,
+              direction: 1,
+              openWatch: false,
+            }
+          },
+        }
+
+      })
+
+
+    </script>
+
+
+</body>
+
+</html>

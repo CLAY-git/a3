@@ -1,0 +1,1 @@
+﻿jdLang['chart_total'] = {};jdLang['chart_total'].zh = };jdLang['chart_total'].en = };

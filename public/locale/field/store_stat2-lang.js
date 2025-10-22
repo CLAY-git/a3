@@ -1,0 +1,1 @@
+﻿jdLang['store_stat2'] = {};jdLang['store_stat2'].zh = };jdLang['store_stat2'].en = };

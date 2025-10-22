@@ -1,0 +1,1 @@
+﻿jdLang['fyj_wage_total'] = {};jdLang['fyj_wage_total'].zh = };jdLang['fyj_wage_total'].en = };

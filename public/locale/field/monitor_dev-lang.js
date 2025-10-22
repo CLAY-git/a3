@@ -1,0 +1,1 @@
+﻿jdLang['monitor_dev'] = {};jdLang['monitor_dev'].zh = };jdLang['monitor_dev'].en = };

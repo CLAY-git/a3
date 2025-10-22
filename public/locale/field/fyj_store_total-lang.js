@@ -1,0 +1,1 @@
+﻿jdLang['fyj_store_total'] = {};jdLang['fyj_store_total'].zh = };jdLang['fyj_store_total'].en = };

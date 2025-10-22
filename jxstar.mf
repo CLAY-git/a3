@@ -1,0 +1,3 @@
+Manifest-Version: Jxstar v2.4.6
+SVN At revision: 21918
+

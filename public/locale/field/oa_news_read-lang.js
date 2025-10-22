@@ -1,0 +1,1 @@
+﻿jdLang['oa_news_read'] = {};jdLang['oa_news_read'].zh = };jdLang['oa_news_read'].en = };

@@ -1,0 +1,1 @@
+﻿jdLang['total_test'] = {};jdLang['total_test'].zh = };jdLang['total_test'].en = };

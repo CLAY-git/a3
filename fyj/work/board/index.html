@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>生产进度报表</title>
+  <link rel="stylesheet" href="./resetcss.css">
+  <link rel="stylesheet" href="./xgdkb.css">
+  <style>
+    .loading-css {
+      width: 50px;
+      height: 50px;
+      display: block;
+      margin: 50px;
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid rgb(2, 185, 128);
+      border-radius: 50%;
+      animation: loading-360 0.8s infinite linear;
+    }
+
+    @keyframes loading-360 {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    .default_percent_text {
+      pointer-events: none
+    }
+
+    th {
+      user-select: none;
+      -webkit-user-select: none;
+      /* Safari */
+      -moz-user-select: none;
+      /* Firefox */
+      -ms-user-select: none;
+      /* IE10+/Edge */
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div style="display: flex; align-items: center; justify-content: space-between;margin-bottom: 10px;">
+      <div style="display: flex; align-items: center;"><span
+          style="font-size: 22px;font-weight: 600; margin-bottom: 10px;">生产进度报表</span>
+      </div>
+      <div class="el-input" style="display: flex;align-items: center">
+        <input type="text" id="searchInp" autocomplete="off" placeholder="请输入工单号/客户名称/货品编码" class="el-input__inner">
+        <span
+          style="border: 1px solid #dcdfe6;border-left: 0; position: relative; left: -2px;height: 40px;line-height: 38px;border-radius:0 4px 4px 0;z-index: 99;"
+          id="searchBtn"><img src="./search.png" alt="" style="height: 20px;padding: 0 8px;"></span>
+      </div>
+      <div class="radio-group radio-group-solid" style="margin-bottom: 10px;">
+        <label class="radio-button-wrapper radio-button-wrapper-checked" id="btnAll">
+          <span class="radio-button">
+            <input type="radio" class="radio-button-input" value="1" checked="">
+            <span class="radio-button-inner"></span></span>
+          <span>全部</span>
+        </label>
+        <label class="radio-button-wrapper" id="btnUnstart">
+          <span class="radio-button ">
+            <input type="radio" class="radio-button-input" value="2" checked="">
+            <span class="radio-button-inner"></span></span>
+          <span>未开始</span>
+        </label>
+        <label class="radio-button-wrapper" id="btnDoing">
+          <span class="radio-button">
+            <input type="radio" class="radio-button-input" value="3">
+            <span class="radio-button-inner"></span></span>
+          <span>执行中</span>
+        </label>
+        <label class="radio-button-wrapper" id="btn3day">
+          <span class="radio-button">
+            <input type="radio" class="radio-button-input" value="4">
+            <span class="radio-button-inner"></span></span>
+          <span>3天内到期</span>
+        </label>
+        <label class="radio-button-wrapper" id="btnOvertime">
+          <span class="radio-button">
+            <input type="radio" class="radio-button-input" value="5">
+            <span class="radio-button-inner"></span></span>
+          <span>超期未完工</span>
+        </label>
+        
+        <label class="radio-button-wrapper" id="btnToday">
+          <span class="radio-button">
+            <input type="radio" class="radio-button-input" value="7">
+            <span class="radio-button-inner"></span></span>
+          <span>今日完成</span>
+        </label>
+        <label class="radio-button-wrapper" id="btnMonth">
+          <span class="radio-button">
+            <input type="radio" class="radio-button-input" value="8">
+            <span class="radio-button-inner"></span></span>
+          <span>本月完成</span>
+        </label>
+      </div>
+    </div>
+    <div class="spin-nested-loading">
+      <div class="spin-container">
+        <div class="productionProgress">
+          <div class="">
+            <div class="" style="position: relative;">
+              <div class="tableContainer">
+                <div class="table-wrapper" style="position: relative;">
+                  <div class="spin-nested-loading">
+                    <div class="spin-container">
+                      <div
+                        class="table table-ping-right table-fixed-header table-fixed-column table-scroll-horizontal table-has-fix-right">
+                        <div class="table-container">
+                          <div style="overflow-x: scroll;" id="table1">
+                            <table style="table-layout: fixed;">
+                              <colgroup>
+                                <col class="th2" style="width: 150px;">
+                                <col class="th3" style="width: 150px;">
+                                <col class="th4" style="width: 150px;">
+                                <col class="th6" style="width: 150px;">
+                                <col class="th7" style="width: 100px;">
+                                <col class="th8" style="width: 100px;">
+                                <col class="th9" style="width: 170px;">
+                                <col class="th10" style="width: 170px;">
+                                <col class="th11" style="width: 400px;">
+                                <col class="th12" style="width: 170px;">
+                                <col class="th5" style="width: 150px;">
+                                <col class="th13" style="width: 100px;">
+                                <col class="th14" style="width: 100px;">
+                                <col class="th15" style="width: 150px;">
+                              </colgroup>
+                              <thead class="table-thead">
+                                <tr>
+
+                                  <th IndexId="th2"
+                                    class="table-cell resizable-table-header table-column-has-sorters react-resizable"
+                                    tabindex="0" style="width: 150px;">
+                                    <div class="table-column-sorters">
+                                      <span class="table-column-title">
+                                        订单号
+                                      </span>
+
+                                    </div>
+                                    <span class="react-resizable-handle react-resizable-handle-se"></span>
+                                  </th>
+                                  <th IndexId="th3"
+                                    class="table-cell resizable-table-header table-column-has-sorters react-resizable"
+                                    tabindex="0" style="width: 150px;">
+                                    <div class="table-column-sorters">
+                                      <span class="table-column-title">
+                                        工单号
+                                      </span>
+
+                                    </div>
+                                    <span class="react-resizable-handle react-resizable-handle-se"></span>
+                                  </th>
+                                  <th IndexId="th4"
+                                    class="table-cell resizable-table-header table-column-has-sorters react-resizable"
+                                    tabindex="0" style="width: 150px;">
+                                    <div class="table-column-sorters">
+                                      <span class="table-column-title">货品编码</span>
+
+                                    </div><span class="react-resizable-handle react-resizable-handle-se"></span>
+                                  </th>
+
+
+                                  <th IndexId="th6" class="table-cell resizable-table-header react-resizable"
+                                    style="width: 150px;">货品名称<span
+                                      class="react-resizable-handle react-resizable-handle-se"></span></th>
+                                  <th IndexId="th7" class="table-cell resizable-table-header react-resizable"
+                                    style="width: 150px;">规格<span
+                                      class="react-resizable-handle react-resizable-handle-se"></span></th>
+                                  <th IndexId="th8" class="table-cell resizable-table-header react-resizable"
+                                    style="width: 150px;">型号<span
+                                      class="react-resizable-handle react-resizable-handle-se"></span></th>
+                                  <th IndexId="th9"
+                                    class="table-cell resizable-table-header table-column-has-sorters react-resizable"
+                                    tabindex="0" style="width: 100px;">
+                                    <div class="table-column-sorters">
+                                      <span class="table-column-title">领料状态</span>
+                                    </div>
+                                    <span class="react-resizable-handle react-resizable-handle-se"></span>
+                                  </th>
+                                  <th IndexId="th10"
+                                    class="table-cell resizable-table-header table-column-has-sorters react-resizable"
+                                    tabindex="0" style="width: 100px;">
+                                    <div class="table-column-sorters"><span class="table-column-title">生产状态</span></div>
+                                    <span class="react-resizable-handle react-resizable-handle-se"></span>
+                                  </th>
+                                  <th IndexId="th11" class="table-cell resizable-table-header react-resizable"
+                                    style="width: 400px;">工单进度条<span
+                                      class="react-resizable-handle react-resizable-handle-se"></span></th>
+                                  <th IndexId="th12"
+                                    class="table-cell table-cell-ellipsis resizable-table-header table-column-has-sorters react-resizable"
+                                    tabindex="0" style="width: 170px;">
+                                    <div class="table-column-sorters"><span class="table-column-title">预计交货日期</span>
+                                    </div><span class="react-resizable-handle react-resizable-handle-se"></span>
+                                  </th>
+                                  <th IndexId="th5" class="table-cell resizable-table-header react-resizable"
+                                    style="width: 150px;">客户名称<span
+                                      class="react-resizable-handle react-resizable-handle-se"></span></th>
+                                  <th IndexId="th13" class="table-cell resizable-table-header react-resizable"
+                                    style="width: 100px;">业务员<span
+                                      class="react-resizable-handle react-resizable-handle-se"></span></th>
+                                  <th IndexId="th14" class="table-cell resizable-table-header react-resizable"
+                                    style="width: 150px;">生产数量<span
+                                      class="react-resizable-handle react-resizable-handle-se"></span></th>
+                                  <th IndexId="th15" class="table-cell resizable-table-header react-resizable"
+                                    style="width: 150px;">货品单位<span
+                                      class="react-resizable-handle react-resizable-handle-se"></span></th>
+
+                                </tr>
+                              </thead>
+                            </table>
+                          </div>
+                          <div class="table-body" style="overflow: auto;min-height: 30vh; max-height: 80vh;"
+                            id="table2">
+                            <table style="width: 0px; min-width: 100%; table-layout: fixed;">
+                              <colgroup>
+                                <col class="th2" style="width: 150px;">
+                                <col class="th3" style="width: 150px;">
+                                <col class="th4" style="width: 150px;">
+                                <col class="th6" style="width: 150px;">
+                                <col class="th7" style="width: 100px;">
+                                <col class="th8" style="width: 100px;">
+                                <col class="th9" style="width: 170px;">
+                                <col class="th10" style="width: 170px;">
+                                <col class="th11" style="width: 400px;">
+                                <col class="th12" style="width: 170px;">
+                                <col class="th5" style="width: 150px;">
+                                <col class="th13" style="width: 100px;">
+                                <col class="th14" style="width: 100px;">
+                                <col class="th15" style="width: 150px;">
+                              </colgroup>
+                              <tbody class="table-tbody">
+                                <tr aria-hidden="true" class="table-measure-row" style="height: 0px; font-size: 0px;">
+                                  <td style="padding: 0px; border: 0px; height: 0px;">
+                                    <div style="height: 0px; overflow: hidden;">&nbsp;</div>
+                                  </td>
+                                  <td style="padding: 0px; border: 0px; height: 0px;">
+                                    <div style="height: 0px; overflow: hidden;">&nbsp;</div>
+                                  </td>
+                                  <td style="padding: 0px; border: 0px; height: 0px;">
+                                    <div style="height: 0px; overflow: hidden;">&nbsp;</div>
+                                  </td>
+                                  <td style="padding: 0px; border: 0px; height: 0px;">
+                                    <div style="height: 0px; overflow: hidden;">&nbsp;</div>
+                                  </td>
+                                  <td style="padding: 0px; border: 0px; height: 0px;">
+                                    <div style="height: 0px; overflow: hidden;">&nbsp;</div>
+                                  </td>
+                                  <td style="padding: 0px; border: 0px; height: 0px;">
+                                    <div style="height: 0px; overflow: hidden;">&nbsp;</div>
+                                  </td>
+                                  <td style="padding: 0px; border: 0px; height: 0px;">
+                                    <div style="height: 0px; overflow: hidden;">&nbsp;</div>
+                                  </td>
+                                  <td style="padding: 0px; border: 0px; height: 0px;">
+                                    <div style="height: 0px; overflow: hidden;">&nbsp;</div>
+                                  </td>
+                                  <td style="padding: 0px; border: 0px; height: 0px;">
+                                    <div style="height: 0px; overflow: hidden;">&nbsp;</div>
+                                  </td>
+                                  <td style="padding: 0px; border: 0px; height: 0px;">
+                                    <div style="height: 0px; overflow: hidden;">&nbsp;</div>
+                                  </td>
+                                  <td style="padding: 0px; border: 0px; height: 0px;">
+                                    <div style="height: 0px; overflow: hidden;">&nbsp;</div>
+                                  </td>
+                                  <td style="padding: 0px; border: 0px; height: 0px;">
+                                    <div style="height: 0px; overflow: hidden;">&nbsp;</div>
+                                  </td>
+                                  <td style="padding: 0px; border: 0px; height: 0px;">
+                                    <div style="height: 0px; overflow: hidden;">&nbsp;</div>
+                                  </td>
+                                  <td style="padding: 0px; border: 0px; height: 0px;">
+                                    <div style="height: 0px; overflow: hidden;">&nbsp;</div>
+                                  </td>
+                                  <td style="padding: 0px; border: 0px; height: 0px;">
+                                    <div style="height: 0px; overflow: hidden;">&nbsp;</div>
+                                  </td>
+                                </tr>
+
+                              </tbody>
+
+                            </table>
+                          </div>
+                        </div>
+                      </div>
+                      <ul class="pagination table-pagination table-pagination-right" unselectable="unselectable">
+                        <li class="pagination-total-text">共<span id="pagination-total-text"></span>条结果</li>
+                        <li class="pagination-total-text">
+                          <span>跳转到第</span>
+                          <input type="text" style="width: 20px;" id="whatpage" value="1">
+                          <span>页</span>
+                        </li>
+
+                        <li title="上一页" class="pagination-prev pagination-disabled" ria-disabled="true">
+                          <button class="pagination-item-link" type="button" tabindex="-1" disabled="">
+                            <span role="img" aria-label="left" class="anticon anticon-left">
+                              <svg viewBox="64 64 896 896" focusable="false" data-icon="left" width="1em" height="1em"
+                                fill="currentColor" aria-hidden="true">
+                                <path
+                                  d="M724 218.3V141c0-6.7-7.7-10.4-12.9-6.3L260.3 486.8a31.86 31.86 0 000 50.3l450.8 352.1c5.3 4.1 12.9.4 12.9-6.3v-77.3c0-4.9-2.3-9.6-6.1-12.6l-360-281 360-281.1c3.8-3 6.1-7.7 6.1-12.6z">
+                                </path>
+                              </svg>
+                            </span>
+                          </button>
+                        </li>
+                        <li title="1" class="pagination-item pagination-item-1 pagination-item-active" tabindex="0">
+                          <a rel="nofollow" id="page">1</a>
+                        </li>
+                        <li title="下一页" class="pagination-next pagination-disabled" aria-disabled="true">
+                          <button class="pagination-item-link" type="button" tabindex="-1" disabled="">
+                            <span role="img" aria-label="right" class="anticon anticon-right">
+                              <svg viewBox="64 64 896 896" focusable="false" data-icon="right" width="1em" height="1em"
+                                fill="currentColor" aria-hidden="true">
+                                <path
+                                  d="M765.7 486.8L314.9 134.7A7.97 7.97 0 00302 141v77.3c0 4.9 2.3 9.6 6.1 12.6l360 281.1-360 281.1c-3.9 3-6.1 7.7-6.1 12.6V883c0 6.7 7.7 10.4 12.9 6.3l450.8-352.1a31.96 31.96 0 000-50.4z">
+                                </path>
+                              </svg></span>
+                          </button>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kodo-popover-inner" role="tooltip"
+    style="position: absolute; z-index: 9; width: 288px; border-radius: 6px; padding: 10px; display: none;float: left;">
+    <div class="kodo-popover-inner-content">
+      <div class="ant-spin-nested-loading">
+        <div class="ant-spin-container" style=" display: flex; align-content: center;justify-content: center;">
+          <div class="processPopoverContentBox__x_CKU" style="width: 228px;">
+            <div class="processTitle__0ivzt">
+              <div class="processNameFlex__t1NiI"></div><span class="ant-tag basic-tag__JqUZi" style="margin: 0px;">
+                <div class="tag-content-box__2vzsg">
+                  <div class="max-width-limit__3mWw7"></div>
+                </div>
+              </span>
+            </div>
+
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./jquery-3.3.1.min.js"></script>
+  <script src="./js_util.js"></script>
+  <script>
+    $(function () {
+
+      var countPage = function (countparams) {
+        util.post(countparams, function (data) {
+          totalCount = data.length
+          pageIndex = $("#whatpage").val() > 0 ? $("#whatpage").val() : 1
+          // if (pageIndex > totalPage) { pageIndex = totalPage; }
+          settotal()
+          $("#pagination-total-text").text(data.length)
+        })
+      }
+	  
+      var countparams = "qry_type=0&search_value=&start=1&limit=99999";
+      countPage(countparams)
+      var page_size = 10;
+      var pageIndex = 1;
+      var totalPage = 0;
+      var totalCount = 0;
+      var btnval = 0;
+      var settotal = function () {
+        totalPage = Math.ceil(totalCount / page_size);
+        var page = pageIndex + "/" + totalPage;
+        $("#page").text(page)
+        $(".pagination-prev").removeClass("pagination-disabled").children("button").removeAttr("disabled")
+        $(".pagination-next").removeClass("pagination-disabled").children("button").removeAttr("disabled")
+        if (totalPage == 0) {
+          $("#page").text("0")
+          $(".pagination-prev").addClass("pagination-disabled").children("button").attr("disabled", "")
+          $(".pagination-next").addClass("pagination-disabled").children("button").attr("disabled", "")
+        }
+        if (pageIndex <= 1) {
+          $(".pagination-prev").addClass("pagination-disabled").children("button").attr("disabled", "")
+        }
+        if (pageIndex >= totalPage) {
+          $(".pagination-next").addClass("pagination-disabled").children("button").attr("disabled", "")
+        }
+      }
+
+      $('.pagination-prev').click(function () {
+        pageIndex = Number(pageIndex) - 1;
+        var params = "qry_type=" + btnval + "&search_value=&start=" + pageIndex + "&limit=10";
+        postFunc(params)
+        settotal();
+      })
+      //下一页
+      $('.pagination-next').click(function () {
+        pageIndex = Number(pageIndex) + 1;
+        var params = "qry_type=" + btnval + "&search_value=&start=" + pageIndex + "&limit=10";
+        postFunc(params)
+        settotal();
+      })
+
+
+      var params = "qry_type=0&search_value=&start=1&limit=10";
+      util.post(params, function (data) {
+
+
+        for (let i = 0; i < data.length; i++) {
+          const item = data[i];
+          var processItem = '';
+          for (let j = 0; j < item.dets.length; j++) {
+            const element = item.dets[j];
+            if (j == item.dets.length - 1) {
+              processItem += `<div class="process_item">
+                          <div class="popover" idd= "${j}" indexx = "${i}">
+                            <div style="position: relative;" idd= "${j}">
+                              <div>
+                                <div class="default_circle" style="cursor: pointer; margin-left: auto;" idd= "${j}">
+                                  <div class="default_percent_text" idd= "${j}"
+                                    style="position: absolute; color: rgb(51, 51, 51);">
+                                    ${element.fyj_finish_rate}%</div>
+                                  <svg width="40" height="40" idd= "${j}" indexx = "${i}">
+                                    <circle idd= "${j}" indexx = "${i}" fill="none" cx="20" cy="20" r="18" stroke="#EBEDF0"
+                                      stroke-width="3" />
+                                    <path id="sd" idd= "${j}" indexx = "${i}" fill="none"
+                                      d="M 20, 2 A 10, 10, 0, 0, 1, 20, 37.8 A 10, 10, 0, 0, 1, 20, 2"
+                                      stroke="#50D4AB" stroke-width="3" stroke-dasharray="${(element.fyj_finish_rate / 100) *  (2 * Math.PI * 18) + " " + (2 * Math.PI * 18)}" />
+                                  </svg>
+                                </div>
+
+                              </div>
+                              <div class="process-text default_process_text"idd= "${j}" indexx = "${i}">${element.fyj_process_name}</div>
+                            </div>
+                          </div>
+                        </div>`
+            } else {
+              processItem += `<div class="process_item">
+                          <div class="popover" idd= "${j}" indexx = "${i}">
+                            <div style="position: relative;" idd= "${j}">
+                              <div>
+                                <div class="default_circle" style="cursor: pointer; margin-left: auto;" idd= "${j}">
+                                  <div class="default_percent_text" idd= "${j}"
+                                    style="position: absolute; color: rgb(51, 51, 51);">
+                                    ${element.fyj_finish_rate}%</div>
+                                  <svg width="40" height="40" idd= "${j}" indexx = "${i}">
+                                    <circle idd= "${j}" indexx = "${i}" fill="none" cx="20" cy="20" r="18" stroke="#EBEDF0"
+                                      stroke-width="3" />
+                                    <path id="sd" idd= "${j}" indexx = "${i}" fill="none"
+                                      d="M 20, 2 A 10, 10, 0, 0, 1, 20, 37.8 A 10, 10, 0, 0, 1, 20, 2"
+                                      stroke="#50D4AB" stroke-width="3" stroke-dasharray="${(element.fyj_finish_rate / 100) *  (2 * Math.PI * 18) + " " + (2 * Math.PI * 18)}" />
+                                  </svg>
+                                </div>
+
+                              </div>
+                              <div class="process-text default_process_text"idd= "${j}" indexx = "${i}">${element.fyj_process_name}</div>
+
+                            </div><span class="link_line" style="width: 30px;"></span>
+                          </div>
+                        </div>`
+            }
+          }
+          var str = `<tr index="0" columntype="0" processroutinguniqueid="" class="table-row table-row-level-0">
+                        <td class="table-cell"><span class="tooltip">${item.fyj_order_code}</span>
+                          </td>
+                          <td class="table-cell">
+                            <div style="display: inline-flex; align-items: center; width: 100%;">
+                              <div style="max-width: max-content; width: calc(100% - 28px); display: inline-flex; align-items: center;margin-right: 4px;">
+                                <a class="link_num link-primary" rel="noopener noreferrer"
+                                  style="white-space: nowrap; cursor: pointer; width: 100%; overflow: hidden; text-overflow: ellipsis;">${item.fyj_work_code}</a>
+                              </div><span class="tag tag-has-color"
+                                style="background-color:${item.fyj_delivery_date==""?"": (Date.parse(new Date()) < Date.parse(item.fyj_delivery_date) ? "transparent" : "rgb(255, 59, 48)")} ; font-size: 12px; margin: 0px; padding: 0px; width: 50px; line-height: 14px; text-align: center;">${item.fyj_delivery_date == "" ? "" : (Date.parse(new Date()) < Date.parse(item.fyj_delivery_date) ? "" : "延期")}</span>
+                            </div>
+                          </td>
+                          <td class="table-cell"><span class="tooltip">${item.fyj_product_code}</span>
+                          </td>
+                          
+                          <td class="table-cell"><span class="tooltip">${item.fyj_product_name == "" ? "-" : item.fyj_product_name}</span>
+                          </td>
+                          <td class="table-cell"><span class="tooltip">${item.fyj_product_type == "" ? "-" : item.fyj_product_type}</span>
+                          </td>
+                          <td class="table-cell"><span class="tooltip">${item.fyj_product_size == "" ? "-" : item.fyj_product_size}</span>
+                          </td>
+                          <td class="table-cell">
+                            <div>
+                              <div style="display: inline-block;color:${item.fyj_pick_state == "1" ? "red" : item.fyj_pick_state == "2" ? "rgb(24, 145, 255)" : "#02b980"};">${item.fyj_pick_state == "1" ? "未领料" : item.fyj_pick_state == "2" ? "部分领料" : "领料完成"}</div>
+                            </div>
+                          </td>
+                          <td class="table-cell">
+                            <div>
+                              <div
+                                style="display: inline-block; background:${item.fyj_work_state == "1" ? "red" : item.fyj_work_state == "2" ? "rgb(24, 145, 255)" : "#02b980"} ; margin-right: 10px; width: 8px; height: 8px; border-radius: 50%;">
+                              </div>
+                              <div style="display: inline-block;">${item.fyj_work_state == "1" ? "未生产" : item.fyj_work_state == "2" ? "生产中" : "已完成"}</div>
+                            </div>
+                          </td>
+                          <td class="table-cell">
+                            <div>
+                              <div class="list-line-box" style="height: 63px;height: 100px\0;">
+                               `+ processItem + `
+                              </div>
+                            </div>
+                          </td>
+                          <td class="table-cell multiLine"><span class="tooltip">${item.fyj_delivery_date}</span>
+                          </td>
+                          <td class="table-cell"><span class="tooltip">${item.fyj_customer_name == "" ? "-" : item.fyj_customer_name}</span>
+                          </td>
+                          <td class="table-cell"><span class="tooltip">${item.fyj_sales_user}</span>
+                          </td>
+                          <td class="table-cell"><span class="tooltip">${item.fyj_work_num}</span>
+                          </td>
+                          <td class="table-cell"><span class="tooltip">${item.fyj_unit}</span>
+                          </td>
+                          
+
+                        </tr>`
+          $(".table-tbody").append(str)
+        }
+      });
+
+      // 选项
+      $(".radio-button-wrapper").click(function () {
+        $(this).addClass("radio-button-wrapper-checked");
+        $(this).siblings().removeClass("radio-button-wrapper-checked");
+      })
+      // 滚动
+      var table1 = $("#table1");
+      var table2 = $("#table2");
+
+      function syncScroll(event) {
+        var scrollLeft = event.target.scrollLeft;
+        table1[0].scrollLeft = scrollLeft
+      }
+      table2.on("scroll", syncScroll);
+
+      var isLeave = false;
+
+      $process_item = $(document)
+      $process_item.delegate('.default_circle', 'mouseenter', function (e) {
+        isLeave = false
+        var idd = e.target.attributes.idd.nodeValue;
+        var indexx = e.target.attributes.indexx.nodeValue;
+        var params = "qry_type=" + btnval + "&search_value=&start=" + pageIndex + "&limit=10";
+        var strloading = `<div class="loading-css"></div>`
+        $(".ant-spin-container").html(strloading)
+        util.post(params, function (data) {
+          var item = data[indexx].dets[idd]
+          var str = `<div class="processPopoverContentBox__x_CKU" style="width: 228px;">
+            <div class="processTitle__0ivzt">
+              <div class="processNameFlex__t1NiI"></div><span class="ant-tag basic-tag__JqUZi" style="margin: 0px;">
+                <div class="tag-content-box__2vzsg">
+                  <div class="max-width-limit__3mWw7"></div>
+                </div>
+              </span>
+            </div>
+            <div class="contentDisplay__a6rhB">
+              <div class="displayFlex__2GC_y">
+                <div class="flexTitle__vJ_37">完成率:</div>
+                <div class="flexContent__vNhJR">${item.fyj_finish_rate2}%</div>
+              </div>
+              <div class="displayFlex__2GC_y">
+                <div class="flexTitle__vJ_37">名称:</div>
+                <div class="flexContent__vNhJR">${item.fyj_process_name}</div>
+              </div>
+              <div class="displayFlex__2GC_y">
+                <div class="flexTitle__vJ_37">已完成数:</div>
+                <div class="flexContent__vNhJR" style="color: rgb(2, 185, 128);">${item.fyj_yet_num}</div>
+              </div>
+              <div class="displayFlex__2GC_y">
+                <div class="flexTitle__vJ_37">未完成数:</div>
+                <div class="flexContent__vNhJR" style="color: rgb(255, 59, 48);">${item.fyj_not_num}</div>
+              </div>
+              
+              <div class="displayFlex__2GC_y">
+                <div class="flexTitle__vJ_37">待质检数:</div>
+                <div class="flexContent__vNhJR">${item.fyj_quality_num}</div>
+              </div>
+            </div>
+            
+          </div>
+         `
+          $(".ant-spin-container").html(str)
+        })
+
+
+
+
+        var popoveOff = $(this).offset()
+        if (popoveOff.top < 300) {
+          $('.kodo-popover-inner').css('z-index', 99).css("left", popoveOff.left - 123).css('top', popoveOff.top + 60).css('display', 'block')
+          var sty = document.createElement('style');
+          sty.innerText = `.kodo-popover-inner::after{bottom:88%}`;
+          document.head.appendChild(sty);
+        } else {
+          $('.kodo-popover-inner').css('z-index', 99).css("left", popoveOff.left - 123).css('top', popoveOff.top - 195).css('display', 'block')
+          var sty = document.createElement('style');
+          sty.innerText = `.kodo-popover-inner::after{bottom:2px}`;
+          document.head.appendChild(sty);
+        }
+      }).stop();
+
+      $(".process_item").mouseleave(function () {
+        isLeave = true
+      })
+      $process_item.delegate('.default_circle', 'mouseleave', function (e) {
+        isLeave = true
+      })
+      $("[attribute=idd]").mouseleave(function () {
+        isLeave = true
+      })
+
+      $('.kodo-popover-inner').mouseleave(function () {
+        isLeave = true
+      })
+      $('.kodo-popover-inner').mouseenter(function () {
+        isLeave = false
+      })
+
+      setInterval(function () {
+        if (isLeave != false) {
+          $('.kodo-popover-inner').css('z-index', -1).css('display', 'none');
+        }
+      }, 300);
+
+
+      $('.react-resizable-handle').mousedown(function (e) {
+        var th = $(this).parent();
+        var start_offset = th.offset().left;
+        var start_width = th.width();
+        var startX = e.pageX;
+        $(document).mousemove(function (e) {
+          var currentX = e.pageX;
+          var width = start_width + (currentX - startX);
+          // th.width(width);
+          $("." + th.attr("IndexId")).width(width > 80 ? width : 80);
+        });
+      })
+
+      $(document).mouseup(function () {
+        $(document).unbind('mousemove');
+      });
+
+      $("#searchBtn").click(function () {
+        search();
+      })
+
+      $("#searchInp").keypress(function (e) {
+        if (e.keyCode == 13) {
+          search();
+        }
+      })
+
+      var postFunc = function (params) {
+        util.post(params, function (data) {
+          $(".table-tbody").empty()
+          for (let i = 0; i < data.length; i++) {
+            const item = data[i];
+            var processItem = '';
+            for (let j = 0; j < item.dets.length; j++) {
+              const element = item.dets[j];
+              if (j == item.dets.length - 1) {
+                processItem += `<div class="process_item">
+                          <div class="popover" idd= "${j}" indexx = "${i}">
+                            <div style="position: relative;" idd= "${j}">
+                              <div>
+                                <div class="default_circle" style="cursor: pointer; margin-left: auto;" idd= "${j}">
+                                  <div class="default_percent_text" idd= "${j}"
+                                    style="position: absolute; color: rgb(51, 51, 51);">
+                                    ${element.fyj_finish_rate}%</div>
+                                  <svg width="40" height="40" idd= "${j}" indexx = "${i}">
+                                    <circle idd= "${j}" indexx = "${i}" fill="none" cx="20" cy="20" r="18" stroke="#EBEDF0"
+                                      stroke-width="3" />
+                                    <path id="sd" idd= "${j}" indexx = "${i}" fill="none"
+                                      d="M 20, 2 A 10, 10, 0, 0, 1, 20, 37.8 A 10, 10, 0, 0, 1, 20, 2"
+                                      stroke="#50D4AB" stroke-width="3" stroke-dasharray="${(element.fyj_finish_rate / 100) *  (2 * Math.PI * 18) + " " + (2 * Math.PI * 18)}" />
+                                  </svg>
+                                </div>
+
+                              </div>
+                              <div class="process-text default_process_text"idd= "${j}" indexx = "${i}">${element.fyj_process_name}</div>
+                            </div>
+                          </div>
+                        </div>`
+              } else {
+                processItem += `<div class="process_item">
+                          <div class="popover" idd= "${j}" indexx = "${i}">
+                            <div style="position: relative;" idd= "${j}">
+                              <div>
+                                <div class="default_circle" style="cursor: pointer; margin-left: auto;" idd= "${j}">
+                                  <div class="default_percent_text" idd= "${j}"
+                                    style="position: absolute; color: rgb(51, 51, 51);">
+                                    ${element.fyj_finish_rate}%</div>
+                                  <svg width="40" height="40" idd= "${j}" indexx = "${i}">
+                                    <circle idd= "${j}" indexx = "${i}" fill="none" cx="20" cy="20" r="18" stroke="#EBEDF0"
+                                      stroke-width="3" />
+                                    <path id="sd" idd= "${j}" indexx = "${i}" fill="none"
+                                      d="M 20, 2 A 10, 10, 0, 0, 1, 20, 37.8 A 10, 10, 0, 0, 1, 20, 2"
+                                      stroke="#50D4AB" stroke-width="3" stroke-dasharray="${(element.fyj_finish_rate / 100) *  (2 * Math.PI * 18) + " " + (2 * Math.PI * 18)}" />
+                                  </svg>
+                                </div>
+
+                              </div>
+                              <div class="process-text default_process_text"idd= "${j}" indexx = "${i}">${element.fyj_process_name}</div>
+
+                            </div><span class="link_line" style="width: 30px;"></span>
+                          </div>
+                        </div>`
+              }
+            }
+            var str = `<tr index="0" columntype="0" processroutinguniqueid="" class="table-row table-row-level-0">
+                        <td class="table-cell"><span class="tooltip">${item.fyj_order_code}</span>
+                          </td>
+                          <td class="table-cell">
+                            <div style="display: inline-flex; align-items: center; width: 100%;">
+                              <div style="max-width: max-content; width: calc(100% - 28px); display: inline-flex; align-items: center;margin-right: 4px;">
+                                <a class="link_num link-primary" rel="noopener noreferrer"
+                                  style="white-space: nowrap; cursor: pointer; width: 100%; overflow: hidden; text-overflow: ellipsis;">${item.fyj_work_code}</a>
+                              </div><span class="tag tag-has-color"
+                                style="background-color:${item.fyj_delivery_date < new Date() ? "transparent" : "rgb(255, 59, 48)"} ; font-size: 12px; margin: 0px; padding: 0px; width: 50px; line-height: 14px; text-align: center;">${item.fyj_delivery_date < new Date() ? "" : "延期"}</span>
+                            </div>
+                          </td>
+                          <td class="table-cell"><span class="tooltip">${item.fyj_product_code}</span>
+                          </td>
+                          
+                          <td class="table-cell"><span class="tooltip">${item.fyj_product_name == "" ? "-" : item.fyj_product_name}</span>
+                          </td>
+                          <td class="table-cell"><span class="tooltip">${item.fyj_product_type == "" ? "-" : item.fyj_product_type}</span>
+                          </td>
+                          <td class="table-cell"><span class="tooltip">${item.fyj_product_size == "" ? "-" : item.fyj_product_size}</span>
+                          </td>
+                          <td class="table-cell">
+                            <div>
+                              <div style="display: inline-block;color:${item.fyj_pick_state == "1" ? "red" : item.fyj_pick_state == "2" ? "rgb(24, 145, 255)" : "#02b980"};">${item.fyj_pick_state == "1" ? "未领料" : item.fyj_pick_state == "2" ? "部分领料" : "领料完成"}</div>
+                            </div>
+                          </td>
+                          <td class="table-cell">
+                            <div>
+                              <div
+                                style="display: inline-block; background:${item.fyj_work_state == "1" ? "red" : item.fyj_work_state == "2" ? "rgb(24, 145, 255)" : "#02b980"} ; margin-right: 10px; width: 8px; height: 8px; border-radius: 50%;">
+                              </div>
+                              <div style="display: inline-block;">${item.fyj_work_state == "1" ? "未生产" : item.fyj_work_state == "2" ? "生产中" : "已完成"}</div>
+                            </div>
+                          </td>
+                          <td class="table-cell">
+                            <div>
+                              <div class="list-line-box" style="height: 63px;height: 100px\0;">
+                               `+ processItem + `
+                              </div>
+                            </div>
+                          </td>
+                          <td class="table-cell multiLine"><span class="tooltip">${item.fyj_delivery_date}</span>
+                          </td>
+                          <td class="table-cell"><span class="tooltip">${item.fyj_customer_name == "" ? "-" : item.fyj_customer_name}</span>
+                          </td>
+                          <td class="table-cell"><span class="tooltip">${item.fyj_sales_user}</span>
+                          </td>
+                          <td class="table-cell"><span class="tooltip">${item.fyj_work_num}</span>
+                          </td>
+                          <td class="table-cell"><span class="tooltip">${item.fyj_unit}</span>
+                          </td>
+                        </tr>`
+            $(".table-tbody").append(str)
+          }
+        })
+      }
+
+
+      function search(params) {
+        var searchInp = $("#searchInp").val()
+        var params = "qry_type=0&search_value=" + searchInp + "&start=1&limit=10";
+        postFunc(params)
+        var countparams = "qry_type=0&search_value=" + searchInp + "&start=1&limit=99999";
+        countPage(countparams)
+        $("#searchInp").val("")
+      }
+
+      $("#btnAll").click(function () {
+        btnval = 0
+        $(".table-tbody").html("")
+        var params = "qry_type=0&search_value=&start=1&limit=10";
+        postFunc(params)
+        var countparams = "qry_type=0&search_value=&start=1&limit=99999";
+        countPage(countparams)
+      })
+      $("#btnUnstart").click(function () {
+        btnval = 1
+        $(".table-tbody").html("")
+        var params = "qry_type=1&search_value=&start=1&limit=10";
+        var countparams = "qry_type=1&search_value=&start=1&limit=99999";
+        postFunc(params)
+        countPage(countparams)
+      })
+      $("#btnDoing").click(function () {
+        btnval = 2
+        $(".table-tbody").html("")
+        var params = "qry_type=2&search_value=&start=1&limit=10";
+        var countparams = "qry_type=2&search_value=&start=1&limit=99999";
+        postFunc(params)
+        countPage(countparams)
+      })
+      $("#btn3day").click(function () {
+        btnval = 3
+        $(".table-tbody").html("")
+        var params = "qry_type=3&search_value=&start=1&limit=10";
+        var countparams = "qry_type=3&search_value=&start=1&limit=99999";
+        postFunc(params)
+        countPage(countparams)
+      })
+      $("#btnOvertime").click(function () {
+        btnval = 4
+        $(".table-tbody").html("")
+        var params = "qry_type=4&search_value=&start=1&limit=10";
+        var countparams = "qry_type=4&search_value=&start=1&limit=99999";
+        postFunc(params)
+        countPage(countparams)
+      })
+      $("#btnToday").click(function () {
+        btnval = 5
+        $(".table-tbody").html("")
+        var params = "qry_type=5&search_value=&start=1&limit=10";
+        var countparams = "qry_type=5&search_value=&start=1&limit=99999";
+        postFunc(params)
+        countPage(countparams)
+      })
+      $("#btnMonth").click(function () {
+        btnval = 6
+        $(".table-tbody").html("")
+        var params = "qry_type=6&search_value=&start=1&limit=10";
+        var countparams = "qry_type=6&search_value=&start=1&limit=99999";
+        postFunc(params)
+        countPage(countparams)
+      })
+
+
+
+
+      $("#whatpage").keypress(function (e) {
+        if (e.keyCode == 13) {
+          if (this.value > totalPage) {
+            alert("页数不能大于" + totalPage);
+            return
+          }
+          var params = "qry_type=" + btnval + "&search_value=&start=" + this.value + "&limit=10";
+          var countparams = "qry_type=" + btnval + "&search_value=&start=1&limit=99999";
+          postFunc(params)
+          countPage(countparams)
+
+        }
+      })
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    })
+  </script>
+</body>
+
+</html>

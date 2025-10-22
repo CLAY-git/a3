@@ -1,0 +1,1 @@
+﻿jdLang['app_wx'] = {};jdLang['app_wx'].zh = };jdLang['app_wx'].en = };
